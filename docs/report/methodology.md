@@ -41,11 +41,11 @@ the target and falls otherwise.
 **Why SAC for Humanoid** (summary of Section 2):
 - DQN and Double DQN need discrete actions; discretizing 17 joints into even 3 levels gives
   3¹⁷ ≈ 1.3 × 10⁸ actions.
-- On-policy methods (REINFORCE, PPO) throw away each batch after one update, which is costly
+- On-policy methods (REINFORCE, PPO) throw away each batch after updating on it, which is costly
   when millions of samples are needed. SAC reuses every transition from a replay buffer.
 - The entropy bonus gives structured exploration in a high-dimensional action space.
-- Twin critics and automatic α make SAC robust to hyperparameters. TD3 and DDPG are
-  reported to struggle on Humanoid.
+- Twin critics and automatic α remove two common failure sources. DDPG fails on Humanoid
+  [4]; TD3 results vary between implementations (Section 4.3).
 
 ### 3.2 Pseudocode
 
@@ -76,8 +76,8 @@ for t = 1 … T:
 - **Observation normalization** (running mean and standard deviation, clipped to ±10) is
   implemented but **off** in our final configuration. An ablation over 3 seeds showed it hurts
   (Section 4.4).
-- **Reward.** We train on the standard Humanoid reward (healthy 5 + 1.25 × forward velocity
-  − control cost − contact cost). As an extra experiment we doubled the forward-reward weight
+- **Reward.** We train on the standard Humanoid-v4 reward (healthy 5 + 1.25 × forward velocity
+  − control cost; unlike v2, v4 has no contact-cost term). As an extra experiment we doubled the forward-reward weight
   during training and **evaluated on the original reward** (Section 4.5).
 - **Evaluation protocol.** Every 10k steps: 5 episodes with the deterministic policy, on fixed
   evaluation seeds kept separate from the training seeds. We report the mean of the last 5

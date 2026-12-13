@@ -25,7 +25,14 @@ def load_sb3_policy(path: str | Path, device: str = "cpu") -> Callable[[np.ndarr
 
     path = Path(path)
     algo_cls = PPO if "ppo" in str(path).lower() else SAC
-    model = algo_cls.load(str(path), device=device)
+    # SB3 stores the learning-rate and clip-range schedules as pickled functions, i.e. Python
+    # bytecode. Our PPO files were saved with Python 3.13; calling that bytecode on another
+    # Python version (e.g. 3.12) crashes the interpreter. Schedules only matter for training,
+    # so we replace them with constants and the files load on every version.
+    # SAC would also allocate its full, empty replay buffer (~6 GB) on loading: shrink it.
+    unused = {"buffer_size": 1, "learning_rate": 0.0, "lr_schedule": lambda _: 0.0,
+              "clip_range": lambda _: 0.2}
+    model = algo_cls.load(str(path), device=device, custom_objects=unused)
     norm_file = path.with_name(path.stem + "_vecnormalize.pkl")
     vec_norm = None
     if norm_file.exists():

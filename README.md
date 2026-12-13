@@ -7,6 +7,11 @@
 
 The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_project_plan.md). This README covers **who does what and when**.
 
+> **Status (Dec 13): Member A's part is done.** Code in `src/`, configs in `configs/`, all training
+> results in `results/`. **Member B: start with [`docs/HANDOFF_MEMBER_B.md`](docs/HANDOFF_MEMBER_B.md)** (Claude Code users: [`CLAUDE.md`](CLAUDE.md) is loaded automatically).
+> How to train/reproduce: [`docs/TRAINING.md`](docs/TRAINING.md). What was done and why, with all numbers:
+> [`docs/PROGRESS.md`](docs/PROGRESS.md).
+
 ---
 
 ## Team roles
@@ -25,23 +30,24 @@ The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_projec
 ## Member A: Training Lead (GPU)
 
 ### Code
-- [ ] `src/sac/networks.py`: actor (Gaussian + tanh squashing, scaled to ±0.4) and twin critic
-- [ ] `src/sac/replay_buffer.py`: replay buffer stored on the GPU
-- [ ] `src/sac/agent.py`: SAC update (critic, actor, auto-α), Polyak target updates
-- [ ] `src/train_sac.py`: training loop that handles terminated vs truncated correctly, logs to CSV in the agreed format, and checkpoints every 50k steps with resume support
-- [ ] `src/train_ppo_sb3.py` and `src/train_sac_sb3.py`: comparison and reference runs
-- [ ] `configs/`: YAML configs for every run (default plus sweeps)
-- [ ] Docstrings and comments for all of the above
+- [x] `src/sac/networks.py`: actor (Gaussian + tanh squashing, scaled to ±0.4) and twin critic
+- [x] `src/sac/replay_buffer.py`: replay buffer stored on the GPU (memory-efficient: each observation stored once)
+- [x] `src/sac/agent.py`: SAC update (critic, actor, auto-α), Polyak target updates, CUDA graphs, `load_policy()`
+- [x] `src/train_sac.py`: training loop that handles terminated vs truncated correctly, logs to CSV in the agreed format, and checkpoints every 50k steps with resume support
+- [x] `src/train_sb3.py` (one script for both PPO and SB3-SAC, via config) + `src/sb3_common.py`: comparison and reference runs
+- [x] `configs/`: YAML configs for every run (default plus sweeps)
+- [x] Docstrings and comments for all of the above, plus unit tests (`tests/`)
 
 ### Experiments (all on the GPU machine)
-- [ ] Sanity-check our SAC on `Pendulum-v1` or `Hopper-v4` **before** starting Humanoid
-- [ ] **Main runs:** our SAC, 3 seeds × 1M steps
-- [ ] Reference SB3-SAC, 1 seed × 1M steps
-- [ ] PPO baseline (SB3 + VecNormalize), 1–2M steps
-- [ ] **Sensitivity sweeps** (300k steps each): learning rate {1e-4, 3e-4, 1e-3}, α {auto, 0.05, 0.2}, batch size {128, 256, 512}
-- [ ] Ablation: with vs without observation normalization (300k)
-- [ ] Save checkpoints at 50k / 200k / 500k / 1M steps for the progression videos
-- [ ] Upload logs and checkpoints to the shared drive **as soon as each run finishes**
+- [x] Sanity-check our SAC on `Pendulum-v1` or `Hopper-v4` **before** starting Humanoid
+- [x] **Main runs:** our SAC, 3 seeds × 1M steps
+- [x] Reference SB3-SAC, 1 seed × 1M steps (final eval 5043, within our SAC seed range)
+- [x] PPO baseline (SB3 + VecNormalize), 1–2M steps
+- [x] **Sensitivity sweeps** (300k steps each): learning rate {1e-4, 3e-4, 1e-3}, α {auto, 0.05, 0.2}, batch size {128, 256, 512}, **3 seeds each**
+- [x] Ablation: with vs without observation normalization (300k, 3 seeds)
+- [x] Extra: reward-shaping run (forward reward ×2, 1M steps)
+- [x] Policies saved every 100k steps for the progression videos (`results/<run>/policies/`)
+- [x] Logs and policies committed to the repo (`results/`)
 
 ### Writing and presenting
 - [ ] Report: **Methodology** section (SAC theory, pseudocode, architecture, training pipeline, hyperparameter table)

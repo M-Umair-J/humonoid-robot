@@ -1,0 +1,5 @@
+base: sac_sweepbase.yaml
+variant: lr1e-3
+actor_lr: 1.0e-3
+critic_lr: 1.0e-3
+alpha_lr: 1.0e-3

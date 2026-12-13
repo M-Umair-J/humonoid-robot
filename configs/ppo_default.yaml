@@ -1,0 +1,31 @@
+# PPO baseline (Stable-Baselines3) on Humanoid: on-policy comparison for our SAC.
+# Settings close to the CleanRL / rl-baselines3-zoo MuJoCo defaults, with 8 parallel envs.
+algo: ppo
+variant: default
+env_id: Humanoid-v4
+seed: 0
+
+total_timesteps: 2000000
+n_envs: 8                     # parallel environments
+vec_env: dummy                # all 8 envs in one process (saves ~2 GB RAM vs "subproc")
+vec_normalize: true           # running obs + reward normalization (standard for PPO)
+n_steps: 512                  # steps per env per rollout -> 4096 samples per update
+batch_size: 256
+n_epochs: 10
+learning_rate: 3.0e-4
+lr_schedule: linear           # decay to 0 over training
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.0
+vf_coef: 0.5
+max_grad_norm: 0.5
+net_arch: [256, 256]
+log_std_init: -1.0            # initial std ~0.37, matched to the +-0.4 action range
+
+eval_freq: 20000
+eval_episodes: 5
+checkpoint_freq: 100000
+print_freq: 20000
+device: cpu                   # PPO with small MLPs runs faster on CPU
+torch_threads: 2

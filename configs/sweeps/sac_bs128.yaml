@@ -1,0 +1,3 @@
+base: sac_sweepbase.yaml
+variant: bs128
+batch_size: 128

@@ -1,0 +1,4 @@
+# Ablation: running mean/std observation normalization.
+base: sac_sweepbase.yaml
+variant: obsnorm
+obs_norm: true

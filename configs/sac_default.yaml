@@ -1,0 +1,36 @@
+# Our SAC on Humanoid: main configuration (3 seeds x 1M steps).
+# Hyperparameters follow Haarnoja et al. (2018), "Soft Actor-Critic Algorithms and Applications".
+algo: sac
+variant: default
+env_id: Humanoid-v4
+seed: 0
+
+total_timesteps: 1000000
+learning_starts: 10000        # uniform random actions before the first update
+buffer_size: 1000000          # keep every transition of a 1M-step run
+batch_size: 256
+updates_per_step: 1           # gradient steps per environment step (update-to-data ratio)
+
+gamma: 0.99                   # discount
+tau: 0.005                    # Polyak averaging for target critics
+actor_lr: 3.0e-4
+critic_lr: 3.0e-4
+alpha_lr: 3.0e-4
+alpha: auto                   # "auto" = learned temperature, or a fixed number (e.g. 0.2)
+init_alpha: 1.0
+target_entropy: auto          # auto = -dim(A) = -17
+hidden_sizes: [256, 256]
+grad_clip: null               # no gradient clipping
+obs_norm: false               # running mean/std observation normalization (ablation: true)
+reward_scale: 1.0
+
+eval_freq: 10000              # deterministic evaluation every N steps
+eval_episodes: 5
+checkpoint_freq: 50000
+print_freq: 5000
+
+device: auto                  # cuda if available
+buffer_device: auto           # replay buffer lives on the GPU (1.5 GB per 1M transitions)
+cuda_graphs: true             # record update + action selection as CUDA graphs (~19x faster here)
+torch_threads: 1
+tensorboard: true

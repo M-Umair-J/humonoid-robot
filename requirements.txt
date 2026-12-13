@@ -1,0 +1,18 @@
+# Versions used for all Member A training runs (Python 3.13, Windows 11).
+# GPU machine: install CUDA PyTorch first:
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+# CPU-only machine: the torch line below installs the CPU build from PyPI.
+torch==2.11.0
+gymnasium[mujoco]==1.4.0
+mujoco==4.1.0
+stable-baselines3==2.9.2
+numpy==2.5.5
+pyyaml==6.0.4
+pandas==3.1.2
+matplotlib==3.11.2
+tensorboard==2.22.0
+imageio==2.38.2
+imageio-ffmpeg==0.8.2
+moviepy==2.2.1
+tqdm==4.70.1
+tabulate==0.9.0

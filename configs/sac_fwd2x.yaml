@@ -1,0 +1,10 @@
+# Reward-shaping experiment: double the forward-velocity reward weight (1.25 -> 2.5) during
+# training, to push the agent out of the "balance and shuffle slowly" optimum.
+# Evaluation uses the ORIGINAL Humanoid reward, so eval_log.csv is comparable to sac_default.
+# Note: train_log.csv "return" is the shaped training reward; compare runs with eval_log.csv
+# or with the velocity/distance columns, which shaping does not change.
+base: sac_default.yaml
+variant: fwd2x
+env_kwargs:
+  forward_reward_weight: 2.5
+eval_env_kwargs: {}

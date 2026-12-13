@@ -1,0 +1,5 @@
+# 300k-step reference run with default hyperparameters (baseline curve for the sweeps).
+base: ../sac_default.yaml
+variant: sweepbase
+total_timesteps: 300000
+buffer_size: 300000

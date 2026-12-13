@@ -1,0 +1,11 @@
+# Sanity check: our SAC on Pendulum-v1 (should reach about -150 to -200 within ~15k steps).
+# Run this before spending hours on Humanoid, to catch bugs cheaply.
+base: sac_default.yaml
+variant: pendulum
+env_id: Pendulum-v1
+total_timesteps: 20000
+learning_starts: 1000
+buffer_size: 100000
+eval_freq: 2000
+checkpoint_freq: 10000
+print_freq: 2000

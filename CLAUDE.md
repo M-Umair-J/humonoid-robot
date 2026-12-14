@@ -11,7 +11,7 @@ robustness.
 
 - **Member A (training lead, GPU): done.** Algorithm code, every training run, sweeps, exported
   policies, Methodology and Challenges drafts, slides 4–7 drafts. Nothing needs retraining.
-- **Member B (analysis and reporting lead, CPU only): current phase.** Task list with checkboxes:
+- **Member B (analysis and reporting lead, CPU only): done** except review, rehearsal and submission. Task list:
   the "Member B" section of [`README.md`](README.md). In short: `src/wrappers.py`,
   `src/baselines.py`, `src/evaluate.py`, `src/robustness.py`, `analysis/plots.py`, final
   evaluation table, robustness study, videos, literature numbers, report Introduction / Results /
@@ -32,7 +32,7 @@ robustness.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt   # PyPI torch on Windows = CPU build, which is fine
-.venv\Scripts\python.exe -m pytest tests -q                   # 4 tests should pass
+.venv\Scripts\python.exe -m pytest tests -q                   # 19 tests should pass
 ```
 Always run things with `.venv\Scripts\python.exe -m <module>` from the repo root (imports are
 `src.…` / `scripts.…`). Humanoid-v4 prints a deprecation warning on every `gym.make`; ignore it.
@@ -57,6 +57,11 @@ Do not switch to v5: every run was trained and evaluated on v4.
 
 ## Facts to get right in the report
 
+- **The report's final numbers come from `analysis/data/final_eval_summary.csv`** (20 new episodes per last policy): SAC 5058,
+  PPO 2905, SB3-SAC 5020, forward ×2 6226. The numbers below are from the evaluations during training.
+- Report text is in `docs/report/*.md`; rebuild with `python -m report.build_report` (fails above 8 pages) and
+  `python -m report.build_slides`. Do not edit the PDF or PPTX by hand: a rebuild overwrites them.
+- Humanoid-v4 has no contact cost (removed in v4, restored in v5).
 - Main SAC: 3 seeds × 1M steps, final eval (mean of last 5 evals) 4806 / 5455 / 4372 for
   seeds 0 / 1 / 2, mean 4878; best eval mean 5615. PPO 2M steps: 3076. SB3-SAC 1M: 5043 (inside our seed range, so it validates our
   implementation). Reward-shaping run `sac_fwd2x_seed0` (forward weight 2.5, **evaluated on the

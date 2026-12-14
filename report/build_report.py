@@ -55,10 +55,12 @@ def to_html(text: str) -> str:
                   flags=re.M | re.S)
     text = re.sub(r"\$\$(.+?)\$\$", lambda m: keep(latex_to_mathml(m[1], display="block")), text, flags=re.S)
     text = re.sub(r"\$([^$\n]+(?:\n[^$\n]+)?)\$", lambda m: keep(latex_to_mathml(m[1])), text)
+    # GitHub starts a list right after a paragraph line; Python-Markdown needs a blank line first
+    text = re.sub(r"^(?![-*] |\d+\. |\s|$)(.+)\n(?=[-*] |1\. )", r"\1\n\n", text, flags=re.M)
     body = markdown.markdown(text, extensions=["tables", "sane_lists"])
     # an image alone in a paragraph becomes a figure; its alt text is the caption
     body = re.sub(r'<p><img alt="([^"]*)" src="([^"]*)" ?/?></p>',
-                  lambda m: f'<figure><img src="{(SECTIONS / m[2]).resolve().as_uri()}">'
+                  lambda m: f'<figure class="{Path(m[2]).stem}"><img src="{(SECTIONS / m[2]).resolve().as_uri()}">'
                             f"<figcaption>{re.sub(r'^((?:Figure|Table) [A-Z]?[0-9]+[.:])', r'<b>\1</b>', m[1])}"
                             f"</figcaption></figure>", body)
     for i, fragment in enumerate(stash):

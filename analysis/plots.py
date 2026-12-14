@@ -367,9 +367,10 @@ def filmstrip() -> None:
             ax.set_xticks([]), ax.set_yticks([])
             ax.spines[:].set_visible(False)
             ax.set_xlabel(f"{step * 0.015:.{digits}f} s", fontsize=7.5, labelpad=2)
-        row[0].set_title(f"{label}:  return {info['return']:,.0f},  {info['length']:.0f} steps,  "
-                         f"{abs(round(info['distance'], 1)):.1f} m", fontsize=9)
-    fig.tight_layout(h_pad=0.5, w_pad=0.2)
+        row[0].text(0, 1.05, f"{label}:  return {info['return']:,.0f},  {info['length']:.0f} steps,  "
+                    f"{abs(round(info['distance'], 1)):.1f} m", transform=row[0].transAxes, fontsize=9.5,
+                    fontweight="semibold")
+    fig.subplots_adjust(left=0, right=1, top=0.97, bottom=0.02, wspace=0.03, hspace=0.36)
     save(fig, "filmstrip")
 
 

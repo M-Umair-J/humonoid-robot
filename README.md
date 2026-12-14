@@ -7,10 +7,69 @@
 
 The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_project_plan.md). This README covers **who does what and when**.
 
-> **Status (Dec 13): Member A's part is done.** Code in `src/`, configs in `configs/`, all training
-> results in `results/`. **Member B: start with [`docs/HANDOFF_MEMBER_B.md`](docs/HANDOFF_MEMBER_B.md)** (Claude Code users: [`CLAUDE.md`](CLAUDE.md) is loaded automatically).
-> How to train/reproduce: [`docs/TRAINING.md`](docs/TRAINING.md). What was done and why, with all numbers:
-> [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> **Status (Dec 14): both members' code, experiments, report and slides exist.** Still open: names and
+> IDs (`AUTHORS` in `report/build_report.py`, slide 1 in `report/build_slides.py`), mutual review, rehearsal, submission.
+
+## Results
+
+| Method | Episodes | Return | Falls | Velocity (m/s) | Distance (m) |
+|--------|---------:|-------:|------:|---------------:|-------------:|
+| Random policy | 100 | 121 ± 37 | 100% | 0.07 | 0.0 |
+| PPO (SB3, 2M steps) | 20 | 2905 ± 1198 | 100% | 0.49 | 4.1 |
+| SAC (SB3 reference, 1M) | 20 | 5020 ± 1183 | 20% | 0.53 | 7.3 |
+| **SAC (ours, 1M, 3 seeds)** | 60 | **5058 ± 1157** | 17% | 0.49 | 6.9 |
+| **SAC (ours), forward reward ×2** | 20 | **6226 ± 47** | 0% | 1.08 | 16.2 |
+
+![Learning curves](analysis/figures/learning_curves.png)
+
+Report: [`report/report.pdf`](report/report.pdf) · Slides: [`report/slides.pptx`](report/slides.pptx) · Videos: [`videos/`](videos)
+
+## Setup
+
+Windows, PowerShell, Python 3.12 or 3.13. A GPU is only needed for training.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pytest tests -q
+```
+For training on a GPU, install CUDA PyTorch first: [`docs/TRAINING.md`](docs/TRAINING.md).
+
+## Reproduce the results
+
+All commands run from the project root. The trained policies are in `results/`, so training can be skipped.
+Times are for an 8-core laptop CPU.
+
+| Step | Command | Output | Time |
+|------|---------|--------|-----:|
+| Train (GPU) | see [`docs/TRAINING.md`](docs/TRAINING.md) | `results/<run>/` | hours |
+| Baselines | `.venv\Scripts\python.exe -m src.baselines` | `analysis/data/` | 10 s |
+| Final results table | `.venv\Scripts\python.exe -m src.evaluate --final` | `analysis/data/final_eval_*` | 2 min |
+| Robustness study | `.venv\Scripts\python.exe -m src.robustness` | `analysis/data/robustness_*` | 25 min |
+| PPO body-mass control experiment | `.venv\Scripts\python.exe -m src.robustness --mass-check` | `analysis/data/robustness_mass_check.csv` | 1 min |
+| Videos and GIFs | `.venv\Scripts\python.exe -m src.evaluate --videos` | `videos/` | 10 min |
+| All figures | `.venv\Scripts\python.exe -m analysis.plots` | `analysis/figures/` | 1 min |
+| Report PDF (needs Chrome or Edge) | `.venv\Scripts\python.exe -m report.build_report` | `report/report.pdf` | 10 s |
+| Slides | `.venv\Scripts\python.exe -m report.build_slides` | `report/slides.pptx` | 10 s |
+
+Evaluate or record a single policy:
+
+```powershell
+.venv\Scripts\python.exe -m src.evaluate results/sac_default_seed1/policies/step_1000000.pt
+.venv\Scripts\python.exe -m src.evaluate results/sac_fwd2x_seed0/policies/best.pt --record videos/walk.mp4
+```
+
+## Code layout
+
+| Path | Content |
+|------|---------|
+| `src/sac/`, `src/train_sac.py`, `src/train_sb3.py` | our SAC, training loops ([details](docs/TRAINING.md)) |
+| `src/wrappers.py` | observation normalization, noise, weak motors, pushes, physics changes |
+| `src/baselines.py`, `src/evaluate.py`, `src/robustness.py` | baselines, final evaluation and videos, robustness study |
+| `analysis/plots.py` | every figure in the report and slides, from the CSV files |
+| `docs/report/` | report text in Markdown, one file per section |
+| `report/` | builds `report.pdf` and `slides.pptx` |
+| `docs/PROGRESS.md` | dated log of what was done and why |
 
 ---
 
@@ -60,26 +119,26 @@ The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_projec
 ## Member B: Analysis & Reporting Lead (CPU)
 
 ### Code
-- [ ] `src/wrappers.py`: observation normalization wrapper, perturbation wrappers (observation noise, action noise, pushes)
-- [ ] `src/baselines.py`: random policy and zero-action policy evaluation (100 episodes each, CPU)
-- [ ] `src/evaluate.py`: deterministic evaluation of any checkpoint (return, episode length, forward velocity, distance) and video and GIF recording
-- [ ] `src/robustness.py`: change body mass, friction, gravity and initial-state noise; apply pushes; sweep perturbation strength
-- [ ] `analysis/plots.py`: **every figure** in the report and slides (learning curves with mean ± std over seeds, loss and α curves, SAC vs PPO, baseline bar chart, sensitivity subplots, robustness curves)
-- [ ] `requirements.txt` with pinned versions, plus the **project README** (setup and reproduction commands)
+- [x] `src/wrappers.py`: observation normalization wrapper, perturbation wrappers (observation noise, action noise, pushes)
+- [x] `src/baselines.py`: random policy and zero-action policy evaluation (100 episodes each, CPU)
+- [x] `src/evaluate.py`: deterministic evaluation of any checkpoint (return, episode length, forward velocity, distance) and video and GIF recording
+- [x] `src/robustness.py`: change body mass, friction, gravity and initial-state noise; apply pushes; sweep perturbation strength
+- [x] `analysis/plots.py`: **every figure** in the report and slides (learning curves with mean ± std over seeds, loss and α curves, SAC vs PPO, baseline bar chart, sensitivity subplots, robustness curves)
+- [x] `requirements.txt` with pinned versions, plus the **project README** (setup and reproduction commands)
 
 ### Experiments (all CPU-friendly: inference and plotting, no training)
-- [ ] Measure the random and zero-action baselines (day 1)
-- [ ] Run robustness tests on the best SAC checkpoint (and PPO, if time allows)
-- [ ] Final evaluation: 20 deterministic episodes per method → **results table**
-- [ ] Record videos of the random agent and of each training checkpoint
-- [ ] Literature comparison: collect benchmark numbers (SAC paper, TD3 paper, PPO paper, rl-baselines3-zoo, CleanRL) with citations
+- [x] Measure the random and zero-action baselines (day 1)
+- [x] Run robustness tests on the best SAC checkpoint (and PPO, if time allows)
+- [x] Final evaluation: 20 deterministic episodes per method → **results table**
+- [x] Record videos of the random agent and of each training checkpoint
+- [x] Literature comparison: collect benchmark numbers (SAC paper, TD3 paper, PPO paper, rl-baselines3-zoo, CleanRL) with citations
 
 ### Writing and presenting
-- [ ] Report: **Introduction** (background, problem statement, why Humanoid is complex, why SAC and not DQN)
-- [ ] Report: **Results** section (all plots, tables and their analysis)
-- [ ] Report: **Insights and Improvements** part of the Discussion, plus the **Conclusion**
-- [ ] Report: final formatting, references, ≤ 8-page check, PDF export
-- [ ] Slides 1–3 and 8–12: environment, why it is hard, results, findings, future work, plus the slide design template
+- [x] Report: **Introduction** (background, problem statement, why Humanoid is complex, why SAC and not DQN)
+- [x] Report: **Results** section (all plots, tables and their analysis)
+- [x] Report: **Insights and Improvements** part of the Discussion, plus the **Conclusion**
+- [x] Report: final formatting, references, ≤ 8-page check, PDF export
+- [x] Slides 1–3 and 8–12: environment, why it is hard, results, findings, future work, plus the slide design template
 - [ ] Presents those slides (~5 min)
 
 ---

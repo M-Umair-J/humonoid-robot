@@ -9,7 +9,7 @@ Figures to insert are marked **[FIGURE: …]** (Member B produces them).*
 
 ### 3.1 Algorithm: Soft Actor-Critic
 
-We solve Humanoid-v4 with Soft Actor-Critic (SAC) [Haarnoja et al., 2018], an off-policy
+We solve Humanoid-v4 with Soft Actor-Critic (SAC) [3, 4], an off-policy
 actor-critic method for continuous actions. SAC maximizes the expected return plus the entropy
 of the policy:
 
@@ -80,8 +80,9 @@ for t = 1 … T:
   − control cost; unlike v2, v4 has no contact-cost term). As an extra experiment we doubled the forward-reward weight
   during training and **evaluated on the original reward** (Section 4.5).
 - **Evaluation protocol.** Every 10k steps: 5 episodes with the deterministic policy, on fixed
-  evaluation seeds kept separate from the training seeds. We report the mean of the last 5
-  evaluations, because a single evaluation is noisy (one fall changes it by ~1000). Next to the
+  evaluation seeds kept separate from the training seeds. For training runs we report the mean of the last 5
+  evaluations, because a single evaluation is noisy (one fall changes it by ~1000). Final results
+  (Section 4.2) use 20 new episodes per policy instead. Next to the
   return we report forward velocity and distance, because standing still already earns ~5000.
 
 ### 3.4 Implementation and training pipeline
@@ -89,8 +90,7 @@ for t = 1 … T:
 Our SAC is written from scratch in PyTorch (`src/sac/`). Stable-Baselines3 is used only for
 the PPO baseline and for a reference SAC run.
 
-**[FIGURE: training pipeline diagram: env → replay buffer (GPU) → CUDA-graph update → actor →
-env; side outputs: CSV logs, TensorBoard, checkpoints, evaluation every 10k steps]**
+![Figure 1. Training pipeline. d = 1 only when the robot falls, not at the 1000-step time limit.](../../analysis/figures/pipeline.png)
 
 Two engineering choices made the experiment budget possible on a single laptop (RTX 4070
 Laptop GPU with 8 GB, 15 GB RAM):
@@ -135,11 +135,6 @@ variant that beats them.
 | Main result: our SAC | 3 seeds × 1M steps |
 | PPO (SB3; 8 envs, 4096-sample rollouts, 10 epochs, GAE λ = 0.95, clip 0.2, VecNormalize) | 1 seed × 2M steps |
 | SB3-SAC, identical hyperparameters (implementation check) | 1 seed × 1M steps |
-| Random policy (Member B) | 100 episodes |
+| Random and zero-action policies | 100 episodes each |
 | Sensitivity: lr {1e-4, 1e-3}, fixed α {0.05, 0.2}, batch {128, 512}, observation normalization | 7 variants × 3 seeds × 300k steps |
 | Reward shaping: forward-reward weight 2.5 | 1 seed × 1M steps |
-
-**References:** Haarnoja et al., "Soft Actor-Critic Algorithms and Applications", 2018;
-Fujimoto et al., "Addressing Function Approximation Error in Actor-Critic Methods" (TD3), 2018;
-Schulman et al., "Proximal Policy Optimization Algorithms", 2017; Raffin et al.,
-"Stable-Baselines3", JMLR 2021; Towers et al., "Gymnasium", 2024; Todorov et al., "MuJoCo", 2012.

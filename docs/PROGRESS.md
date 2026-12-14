@@ -285,3 +285,40 @@ removes most of the seed-to-seed noise.
 - **Viewer:** `scripts/watch_policy.py` shows any exported policy in the MuJoCo 3D viewer or
   records an MP4 (`--video`). Checked: `sac_fwd2x_seed0/policies/best.pt` → 6283, 1000 steps,
   16.9 m forward in the recording.
+
+---
+
+# Member B: Evaluation, analysis and reporting
+
+## 2026-12-14: Evaluation code, final results, robustness, report and slides
+
+**Code.** `src/wrappers.py`, `src/baselines.py`, `src/evaluate.py`, `src/robustness.py`, `analysis/plots.py`,
+`report/build_report.py`, `report/build_slides.py`, and 15 new tests (19 in total).
+
+**Protocol.** Last policy of every run (not `best`), 20 deterministic episodes per policy, seeds from 50,000, which neither
+training nor the evaluations during training used. Results: `analysis/data/final_eval_table.md`. They differ slightly from
+the "mean of the last 5 evaluations" above (SAC 5058 instead of 4878) because the episodes are different.
+
+**Two loading bugs fixed in `src/policies.py`:**
+- The PPO files crashed Python 3.12 (access violation, no error message). SB3 stores the learning-rate schedule as Python
+  bytecode, and ours was saved with Python 3.13. The schedules are now replaced on loading.
+- Loading SB3-SAC allocated its empty 1M replay buffer (~6 GB of RAM). It is now created with size 1.
+
+**Corrections to the Methodology draft:**
+- Humanoid-v4 has **no contact-cost term**: it was removed in v4 and restored in v5 (checked in the Gymnasium source).
+- "TD3 struggles on Humanoid" holds for the curve in the SAC paper, but CleanRL (5035) and Tianshou (5190) report good TD3
+  results. The text now says that results vary between implementations.
+- PPO does not discard a batch after *one* update (ours does 10 epochs). Reworded.
+
+**Findings beyond the training logs:**
+- `best` checkpoints are not reliably better on new episodes: PPO 2201 (best) vs 2905 (last), SAC seed 1 5217 vs 5598.
+- α is not monotonic: 1 → 0.05 at 50–100k steps, up to 0.08 at 380k, back to 0.05 at 1M.
+- Only 11% of the default SAC's reward comes from moving, 21% for the shaped agent.
+- Robustness (4500 episodes): noise and gravity are harmless; weak motors, pushes of 200 N and very low friction are not.
+  The shaped agent is more robust in most tests. Seeds differ a lot (mass ×1.2: 3566 / 5717 / 1526).
+- **PPO collapses at ±10% body mass** (2905 → 270). The 13 body masses are constant observation entries, so VecNormalize divides
+  them by almost zero and any change is clipped at ±10. Control experiment (`--mass-check`): with those entries reset to
+  their training value, PPO reaches 889 (×0.9) and 1274 (×1.1). Normalization explains part of the collapse, not all.
+
+**Literature numbers** were read from the primary sources: CleanRL docs, Tianshou and RL Baselines3 Zoo benchmark files, and
+Figure 1 of arXiv:1812.05905 (read off the plot, marked ≈).

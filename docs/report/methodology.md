@@ -1,140 +1,83 @@
-# Report draft: Methodology (Member A)
+# Report: Methodology (Member A)
 
-*Target length: about 2 pages in the final PDF. Numbers come from `docs/PROGRESS.md`.
-Figures to insert are marked **[FIGURE: …]** (Member B produces them).*
+*Numbers come from `docs/PROGRESS.md`. Figures: `python -m analysis.plots --report`.*
 
 ---
 
 ## 3. Methodology
 
-### 3.1 Algorithm: Soft Actor-Critic
+### 3.1 Soft Actor-Critic
 
-We solve Humanoid-v4 with Soft Actor-Critic (SAC) [3, 4], an off-policy
-actor-critic method for continuous actions. SAC maximizes the expected return plus the entropy
-of the policy:
+SAC [3, 4] is an off-policy actor-critic method that maximizes the expected return together with the entropy of the policy:
 
 $$J(\pi) = \sum_t \mathbb{E}_{(s_t,a_t)\sim\rho_\pi}\big[\, r(s_t,a_t) + \alpha\,\mathcal{H}(\pi(\cdot\mid s_t)) \,\big]$$
 
-The temperature α sets how much the agent values randomness. A high α keeps the policy
-exploring Humanoid's 17-dimensional action space; a low α lets it exploit what it has learned.
+The temperature $\alpha$ sets the value of randomness. A high $\alpha$ sustains exploration of the 17-dimensional action space, whereas a low $\alpha$ favors exploitation of what has been learned.
 
-**Actor.** A squashed Gaussian policy. An MLP outputs a mean μ(s) and a log standard deviation
-log σ(s) (clamped to [−20, 2]) for each joint. Actions are sampled with the reparameterization
-trick, squashed by tanh and scaled to the torque limits:
+**Actor.** The policy is a squashed Gaussian. A multilayer perceptron outputs a mean $\mu(s)$ and a log standard deviation $\log\sigma(s)$, clamped to [−20, 2], for each joint. Actions are sampled with the reparameterization trick, squashed, and scaled to the torque limits:
 
 $$u = \mu(s) + \sigma(s)\odot\varepsilon,\quad \varepsilon\sim\mathcal{N}(0,I),\qquad a = 0.4\tanh(u)$$
 
-The log-probability is corrected for this change of variables. We use the numerically stable
-form log(1 − tanh²u) = 2(log 2 − u − softplus(−2u)), which avoids −∞ when tanh saturates.
+The log-probability is corrected for this change of variables in the numerically stable form $\log(1-\tanh^2 u) = 2(\log 2 - u - \mathrm{softplus}(-2u))$, which remains finite when the actions saturate.
 
-**Critics.** Two Q-networks Q₁, Q₂ with slowly updated target copies Q̄₁, Q̄₂. Targets use the
-minimum of the two target networks (clipped double-Q), which counters the overestimation
-bias that one learned Q-function produces (the same idea as Double DQN):
+**Critics.** Two networks $Q_1, Q_2$ are trained with slowly updated target copies $\bar Q_1, \bar Q_2$. The regression target uses the smaller of the two target values, which counteracts the overestimation bias of a single learned Q-function:
 
 $$y = r + \gamma\,(1 - d)\Big(\min_{i=1,2}\bar Q_i(s',a') - \alpha\log\pi(a'\mid s')\Big),\quad a'\sim\pi(\cdot\mid s')$$
 
-**Temperature.** α is learned by minimizing
-$J(\alpha) = \mathbb{E}\big[-\alpha(\log\pi(a\mid s) + \bar{\mathcal H})\big]$ with target entropy
-$\bar{\mathcal H} = -\dim(\mathcal A) = -17$. α rises when the policy becomes less random than
-the target and falls otherwise.
+**Temperature.** The temperature is learned by minimizing the following loss with target entropy $\bar{\mathcal{H}} = -\dim(\mathcal{A}) = -17$, so that $\alpha$ rises when the policy becomes less random than the target and falls otherwise:
 
-**Why SAC for Humanoid** (summary of Section 2):
-- DQN and Double DQN need discrete actions; discretizing 17 joints into even 3 levels gives
-  3¹⁷ ≈ 1.3 × 10⁸ actions.
-- On-policy methods (REINFORCE, PPO) throw away each batch after updating on it, which is costly
-  when millions of samples are needed. SAC reuses every transition from a replay buffer.
-- The entropy bonus gives structured exploration in a high-dimensional action space.
-- Twin critics and automatic α remove two common failure sources. DDPG fails on Humanoid
-  [4]; TD3 results vary between implementations (Section 4.3).
+$$J(\alpha) = \mathbb{E}\big[-\alpha\,(\log\pi(a\mid s) + \bar{\mathcal{H}})\big]$$
 
-### 3.2 Pseudocode
-
-```
-Initialize actor π_φ, critics Q_θ1, Q_θ2, targets θ̄i ← θi, log α ← 0, replay buffer D
-for t = 1 … T:
-    if t ≤ 10,000:  a ~ Uniform([-0.4, 0.4]^17)          # warm-up
-    else:           a ~ π_φ(·|s)
-    s', r, terminated, truncated ← env.step(a)
-    D ← D ∪ {(s, a, r, s', terminated)}
-    s ← reset() if terminated or truncated else s'
-    if t > 10,000:
-        sample batch B = {(s, a, r, s', d)} of 256 from D
-        a' ~ π_φ(·|s');  y ← r + γ(1 − d)(min_i Q_θ̄i(s', a') − α log π_φ(a'|s'))
-        θi ← θi − λ ∇θi Σ_B (Q_θi(s, a) − y)²                       i = 1, 2
-        ã ~ π_φ(·|s);  φ ← φ − λ ∇φ Σ_B (α log π_φ(ã|s) − min_i Q_θi(s, ã))
-        log α ← log α − λ ∇ Σ_B −α (log π_φ(ã|s) − 17)
-        θ̄i ← (1 − τ) θ̄i + τ θi
-    every 10,000 steps: evaluate the deterministic policy a = 0.4 tanh(μ(s)) for 5 episodes
+```algorithm Soft Actor-Critic as implemented in this work
+Initialize actor $\pi_\phi$, critics $Q_{\theta_1}, Q_{\theta_2}$, targets $\bar\theta_i \leftarrow \theta_i$, $\log\alpha \leftarrow 0$, replay buffer $\mathcal{D}$
+**for** $t = 1, \dots, T$ **do**
+    $a \sim \mathrm{Uniform}([-0.4, 0.4]^{17})$ **if** $t \le 10\,000$ **else** $a \sim \pi_\phi(\cdot\mid s)$
+    Execute $a$; store $(s, a, r, s', d)$ in $\mathcal{D}$, where $d = 1$ only after a fall; reset if the episode ended
+    **if** $t > 10\,000$ **then**
+        Sample a batch $B$ of 256 transitions from $\mathcal{D}$ and compute the targets $y$ with Eq. (3)
+        $\theta_i \leftarrow \theta_i - \lambda\nabla_{\theta_i} \mathbb{E}_B\,(Q_{\theta_i}(s,a) - y)^2$ for $i = 1, 2$
+        $\phi \leftarrow \phi - \lambda\nabla_\phi \mathbb{E}_B\,[\alpha\log\pi_\phi(\tilde a\mid s) - \min_i Q_{\theta_i}(s,\tilde a)]$, with $\tilde a \sim \pi_\phi(\cdot\mid s)$
+        $\log\alpha \leftarrow \log\alpha - \lambda\nabla J(\alpha)$ with Eq. (4)
+        $\bar\theta_i \leftarrow (1-\tau)\,\bar\theta_i + \tau\,\theta_i$ for $i = 1, 2$
 ```
 
-### 3.3 Handling the environment
+### 3.2 Environment handling and evaluation protocol
 
-- **Termination vs truncation.** Only a fall (`terminated`) sets d = 1. Reaching the
-  1000-step limit (`truncated`) is not a real terminal state, so we still bootstrap from s'
-  there. Treating the time limit as terminal would teach the critic that the episode's value
-  drops to zero at t = 1000.
-- **Observation normalization** (running mean and standard deviation, clipped to ±10) is
-  implemented but **off** in our final configuration. An ablation over 3 seeds showed it hurts
-  (Section 4.4).
-- **Reward.** We train on the standard Humanoid-v4 reward (healthy 5 + 1.25 × forward velocity
-  − control cost; unlike v2, v4 has no contact-cost term). As an extra experiment we doubled the forward-reward weight
-  during training and **evaluated on the original reward** (Section 4.5).
-- **Evaluation protocol.** Every 10k steps: 5 episodes with the deterministic policy, on fixed
-  evaluation seeds kept separate from the training seeds. For training runs we report the mean of the last 5
-  evaluations, because a single evaluation is noisy (one fall changes it by ~1000). Final results
-  (Section 4.2) use 20 new episodes per policy instead. Next to the
-  return we report forward velocity and distance, because standing still already earns ~5000.
+**Termination and truncation.** Only a fall sets $d = 1$. The 1000-step limit is not a true terminal state, so the target still bootstraps from $s'$ there; otherwise the critic would learn that the value drops to zero at the end of an episode.
 
-### 3.4 Implementation and training pipeline
+**Evaluation.** Every 10,000 steps, the deterministic policy $a = 0.4\tanh(\mu(s))$ is evaluated for 5 episodes on fixed seeds that are separate from the training seeds. Final results use the last policy of each run and 20 new episodes. All agents are evaluated on the original reward, including the one trained with a modified reward (Section 4.5).
 
-Our SAC is written from scratch in PyTorch (`src/sac/`). Stable-Baselines3 is used only for
-the PPO baseline and for a reference SAC run.
+### 3.3 Implementation and training pipeline
 
-![Figure 1. Training pipeline. d = 1 only when the robot falls, not at the 1000-step time limit.](../../analysis/figures/pipeline.png)
+SAC is written from scratch in PyTorch; Stable-Baselines3 (SB3) is used only for PPO and for a reference SAC run. Figure 1 shows the pipeline. Two engineering decisions made the experiments feasible on one laptop (RTX 4070 Laptop GPU with 8 GB, 15 GB of RAM).
 
-Two engineering choices made the experiment budget possible on a single laptop (RTX 4070
-Laptop GPU with 8 GB, 15 GB RAM):
+![Figure 1. Training pipeline. Each transition holds (s, a, r, s′, d), where d = 1 only when the robot falls, not at the 1000-step time limit.](../../analysis/figures/report/pipeline.svg)
 
-1. **Memory-efficient replay buffer on the GPU.** Consecutive transitions share observations,
-   so each observation is stored once and each transition keeps an index to its next
-   observation. Final observations of truncated episodes go in a small separate region. This
-   halves memory (1.5 GB instead of 3 GB for 1M Humanoid transitions), lets three seeds train
-   in parallel on one GPU, and removes the CPU→GPU copy of every batch.
-2. **CUDA graphs.** With 256-unit networks one SAC update is several hundred tiny GPU kernels,
-   and on Windows each kernel launch costs ~44 µs. The GPU was idle most of the time: 20 ms
-   per update, 43 steps/s. We record a complete update (batch sampling, critic, actor and α
-   steps, target update) and the action selection as CUDA graphs and replay each with a single
-   launch. This needed capturable optimizers, a sampling range kept in device memory, and a
-   hand-written Gaussian sampler (PyTorch's `Normal` forces a CPU sync). Result: **805
-   steps/s, ~19× faster**, with identical learning curves (verified on Pendulum). For
-   comparison, SB3's SAC averaged ~86 steps/s on the same machine (3.2 h for 1M steps).
+**Replay buffer on the GPU.** Consecutive transitions share observations, so each observation is stored once and referenced by index. This halves the memory for one million transitions from 3 GB to 1.5 GB, allows three seeds to train in parallel, and removes the transfer of every batch from CPU to GPU.
 
-Training is fully deterministic for a given seed. A rerun reproduces every evaluation return
-exactly, which we checked over 30 evaluation points.
+**CUDA graphs.** One SAC update consists of several hundred small GPU kernels, each costing about 44 µs to launch under Windows, which limited the first version to 43 steps/s. Recording the complete update and the action selection as CUDA graphs replaces these launches with a single one. Throughput rose to 805 steps/s, a factor of about 19, with identical learning curves in a verification on Pendulum. The SB3 implementation averaged 86 steps/s on the same machine. Training is deterministic for a given seed.
 
-### 3.5 Hyperparameters
+### 3.4 Hyperparameters and experiments
 
-| Hyperparameter | Value |
-|----------------|-------|
-| Networks (actor, each critic) | 2 hidden layers × 256, ReLU |
-| Optimizer | Adam, learning rate 3 × 10⁻⁴ (actor, critics, α) |
-| Discount γ / target smoothing τ | 0.99 / 0.005 |
-| Batch size / replay buffer | 256 / 10⁶ |
-| Updates per environment step | 1 |
-| Warm-up (uniform random actions) | 10,000 steps |
-| Temperature | learned, initial α = 1, target entropy −17 |
-| Training length | 10⁶ steps per seed, 3 seeds (0, 1, 2) |
+Table 3 lists the hyperparameters, which follow the original SAC paper, and Table 4 the experiments.
 
-These are the values of the original SAC paper. Our sensitivity study (Section 4.4) found no
-variant that beats them.
+**Table 3. Hyperparameters of the main SAC configuration.**
 
-### 3.6 Baselines and experiments
+| Hyperparameter | Value | Hyperparameter | Value |
+|----------------|-------|----------------|-------|
+| Hidden layers (all networks) | 2 × 256, ReLU | Batch size | 256 |
+| Optimizer | Adam | Replay buffer capacity | 10⁶ |
+| Learning rate (all) | 3 × 10⁻⁴ | Updates per step | 1 |
+| Discount $\gamma$ | 0.99 | Random warm-up steps | 10,000 |
+| Target smoothing $\tau$ | 0.005 | Temperature $\alpha$ | learned, initially 1 |
+
+**Table 4. Overview of the experiments.**
 
 | Experiment | Runs |
 |------------|------|
-| Main result: our SAC | 3 seeds × 1M steps |
-| PPO (SB3; 8 envs, 4096-sample rollouts, 10 epochs, GAE λ = 0.95, clip 0.2, VecNormalize) | 1 seed × 2M steps |
-| SB3-SAC, identical hyperparameters (implementation check) | 1 seed × 1M steps |
+| Main result: SAC (ours) | 3 seeds × 1M steps |
+| PPO (SB3): 8 environments, 4096-sample rollouts, 10 epochs, observation normalization | 1 seed × 2M steps |
+| SAC (SB3) with identical hyperparameters, as an implementation check | 1 seed × 1M steps |
 | Random and zero-action policies | 100 episodes each |
-| Sensitivity: lr {1e-4, 1e-3}, fixed α {0.05, 0.2}, batch {128, 512}, observation normalization | 7 variants × 3 seeds × 300k steps |
-| Reward shaping: forward-reward weight 2.5 | 1 seed × 1M steps |
+| Sensitivity (7 variants): learning rate, temperature, batch size, observation normalization | 7 × 3 seeds × 300k steps |
+| Reward shaping: forward-reward weight 2.5 instead of 1.25 | 1 seed × 1M steps |

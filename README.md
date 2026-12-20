@@ -49,6 +49,7 @@ Times are for an 8-core laptop CPU.
 | PPO body-mass control experiment | `.venv\Scripts\python.exe -m src.robustness --mass-check` | `analysis/data/robustness_mass_check.csv` | 1 min |
 | Videos and GIFs | `.venv\Scripts\python.exe -m src.evaluate --videos` | `videos/` | 10 min |
 | All figures | `.venv\Scripts\python.exe -m analysis.plots` | `analysis/figures/` | 1 min |
+| Report figures (vector, print size) | `.venv\Scripts\python.exe -m analysis.plots --report` | `analysis/figures/report/` | 1 min |
 | Report PDF (needs Chrome or Edge) | `.venv\Scripts\python.exe -m report.build_report` | `report/report.pdf` | 10 s |
 | Slides | `.venv\Scripts\python.exe -m report.build_slides` | `report/slides.pptx` | 10 s |
 

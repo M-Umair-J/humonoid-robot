@@ -322,3 +322,11 @@ the "mean of the last 5 evaluations" above (SAC 5058 instead of 4878) because th
 
 **Literature numbers** were read from the primary sources: CleanRL docs, Tianshou and RL Baselines3 Zoo benchmark files, and
 Figure 1 of arXiv:1812.05905 (read off the plot, marked ≈).
+
+## 2026-12-20: Report redesigned
+
+- Formal article layout (`report/report.css`): title block, abstract, one serif family, captioned and numbered tables,
+  numbered equations, SAC pseudocode as Algorithm 1, running header.
+- Text in `docs/report/` shortened and made more formal; no result changed. The final-performance bar chart and the robustness limits
+  table moved to the appendix. Contributions moved after the conclusion, with names instead of "Member A/B".
+- `analysis.plots --report` draws the figures as SVG at the printed width, so labels are readable. The slide PNGs are unchanged.

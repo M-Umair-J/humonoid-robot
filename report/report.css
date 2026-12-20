@@ -1,33 +1,67 @@
-@page { size: A4; margin: 14mm 17mm 14mm 17mm;
-        @bottom-center { content: counter(page); font: 8.5pt "Segoe UI", sans-serif; color: #666; } }
+/* Formal single-column article: one serif family, black text, rules only where they separate. */
+@page {
+  size: A4; margin: 21mm 23mm 18mm;
+  @top-left { content: "Soft Actor-Critic on Humanoid-v4"; font: italic 8.5pt Cambria, serif; color: #555; vertical-align: bottom; padding-bottom: 4mm; }
+  @top-right { content: "CS-368 Reinforcement Learning"; font: italic 8.5pt Cambria, serif; color: #555; vertical-align: bottom; padding-bottom: 4mm; }
+  @bottom-center { content: counter(page); font: 9pt Cambria, serif; color: #333; }
+}
+@page :first { margin-top: 18mm; @top-left { content: none; } @top-right { content: none; } }
 * { box-sizing: border-box; }
-body { font: 9.6pt/1.36 "Cambria", Georgia, serif; color: #191919; margin: 0; }
-header { text-align: center; margin-bottom: 7pt; }
-header h1 { font: 600 17pt/1.2 "Segoe UI", sans-serif; margin: 0 0 4pt; }
-header p { text-align: center; margin: 1pt 0; color: #555; font-size: 9.2pt; }
-h2, h3 { font-family: "Segoe UI", sans-serif; break-after: avoid; line-height: 1.2; }
-h2 { font-size: 12.5pt; margin: 10pt 0 4pt; }
-h3 { font-size: 10.3pt; margin: 8pt 0 3pt; }
-p { margin: 0 0 5pt; text-align: justify; hyphens: auto; }
-ul, ol { margin: 0 0 5pt; padding-left: 15pt; }
-li { margin-bottom: 1.5pt; }
-table { border-collapse: collapse; margin: 4pt auto 7pt; font: 8.1pt/1.28 "Segoe UI", sans-serif; break-inside: avoid; }
-th { border-bottom: 1pt solid #191919; text-align: left; font-weight: 600; }
-th, td { padding: 1.8pt 7pt; vertical-align: top; }
-td { border-bottom: 0.4pt solid #ddd; }
-pre { font: 7.3pt/1.28 Consolas, "Cascadia Mono", monospace; background: #f6f6f6; border-radius: 3pt;
-      padding: 5pt 7pt; margin: 4pt 0 7pt; white-space: pre-wrap; break-inside: avoid; }
-code { font: 8.3pt Consolas, monospace; }
-math[display="block"] { margin: 3pt 0 6pt; }
-figure { margin: 5pt 0 7pt; break-inside: avoid; text-align: center; }
-figure img { max-width: 100%; max-height: 235mm; }
-figcaption { font: 8.1pt/1.3 "Segoe UI", sans-serif; color: #333; text-align: left; margin-top: 2pt; }
+body { font: 10pt/1.38 Cambria, Georgia, serif; color: #111; margin: 0; font-variant-numeric: lining-nums; }
+
+/* title block */
+header { text-align: center; margin-bottom: 12pt; }
+header .org { font-size: 9.5pt; margin: 0; text-align: center; line-height: 1.4; }
+header h1 { font: bold 18.5pt/1.22 Cambria, serif; margin: 9pt 0; padding: 10pt 0 11pt; border-top: 1.4pt solid #111; border-bottom: 0.6pt solid #111; }
+.authors { display: flex; justify-content: center; gap: 42pt; font-size: 10.5pt; line-height: 1.35; }
+.authors small { display: block; font-size: 9pt; color: #444; }
+header .date { text-align: center; font-size: 9.5pt; margin: 6pt 0 0; }
+.abstract { margin: 11pt 11mm 0; font-size: 9.3pt; line-height: 1.36; }
+.abstract b { display: block; text-align: center; font-size: 10pt; margin-bottom: 3pt; }
+.abstract p { margin: 0; }
+
+/* text */
+h2, h3 { font-family: Cambria, serif; font-weight: bold; break-after: avoid; line-height: 1.2; }
+h2 { font-size: 13pt; margin: 14pt 0 5pt; }
+h3 { font-size: 10.8pt; margin: 10pt 0 4pt; }
+p { margin: 0 0 6pt; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
+ol { margin: 0 0 6pt; padding-left: 18pt; }
+li { margin-bottom: 2pt; text-align: justify; hyphens: auto; }
+code { font: 8.8pt Consolas, monospace; }
+
+/* numbered equations */
+.eq { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 5pt 0 8pt; break-inside: avoid; }
+.eq math { grid-column: 2; margin: 0; }
+.eq span { grid-column: 3; text-align: right; }
+
+.bar { border-top: 0.5pt solid #111; padding-top: 0.6pt; }
+
+/* tables: caption above, three horizontal rules */
+table { border-collapse: collapse; width: 100%; margin: 8pt 0 11pt; font-size: 8.9pt; line-height: 1.3; break-inside: avoid;
+        border-bottom: 1pt solid #111; }
+caption { caption-side: top; font-size: 8.9pt; line-height: 1.3; text-align: center; padding-bottom: 4pt; }
+thead { border-top: 1pt solid #111; border-bottom: 0.5pt solid #111; }
+th { text-align: left; font-weight: bold; }
+th, td { padding: 1.6pt 5pt; vertical-align: top; }
+th:first-child, td:first-child { padding-left: 2pt; white-space: nowrap; }
+th:last-child, td:last-child { padding-right: 2pt; }
+
+/* figures: caption below */
+figure { margin: 8pt 0 11pt; break-inside: avoid; text-align: center; }
+figure img { width: 100%; display: block; margin: 0 auto; }
+figcaption { font-size: 8.9pt; line-height: 1.3; text-align: justify; margin-top: 4pt; }
+figure.wall_clock img { width: 62%; }
+
+/* algorithm float */
+.algorithm { margin: 8pt 0 10pt; border-top: 1pt solid #111; border-bottom: 1pt solid #111; font-size: 9pt; line-height: 1.42; break-inside: avoid; }
+.algorithm .title { border-bottom: 0.5pt solid #111; padding: 2pt 2pt; margin-bottom: 2pt; }
+.algorithm .line { display: flex; }
+.algorithm .no { width: 16pt; flex: none; text-align: right; margin-right: 8pt; color: #666; font-size: 8pt; }
+
+/* back matter */
 .back { break-before: page; }
-.back ol { font-size: 8.8pt; }
-figure.pipeline img { width: 80%; }
-figure.diagnostics img { width: 88%; }
-figure.sensitivity img, figure.robustness_return img { width: 93%; }
-figure.final_bars img { width: 94%; }
-figure.wall_clock img { width: 55%; }
-figure.robustness_falls img { width: 90%; }
-td:first-child { white-space: nowrap; }
+.back h2:first-child, .appendix h2:first-child { margin-top: 0; }
+.references ol { list-style: none; counter-reset: ref; padding: 0; font-size: 9pt; }
+.references li { counter-increment: ref; padding-left: 20pt; position: relative; text-align: left; }
+.references li::before { content: "[" counter(ref) "]"; position: absolute; left: 0; }
+.appendix { break-before: page; }

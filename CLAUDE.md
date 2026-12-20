@@ -59,6 +59,8 @@ Do not switch to v5: every run was trained and evaluated on v4.
 
 - **The report's final numbers come from `analysis/data/final_eval_summary.csv`** (20 new episodes per last policy): SAC 5058,
   PPO 2905, SB3-SAC 5020, forward ×2 6226. The numbers below are from the evaluations during training.
+- The report uses its own print-size figures: `python -m analysis.plots --report` → `analysis/figures/report/`; the slides
+  use `analysis/figures/*.png`.
 - Report text is in `docs/report/*.md`; rebuild with `python -m report.build_report` (fails above 8 pages) and
   `python -m report.build_slides`. Do not edit the PDF or PPTX by hand: a rebuild overwrites them.
 - Humanoid-v4 has no contact cost (removed in v4, restored in v5).

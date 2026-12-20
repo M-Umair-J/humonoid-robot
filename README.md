@@ -51,6 +51,11 @@ Times are for an 8-core laptop CPU.
 | Report figures (vector, print size) | `.venv\Scripts\python.exe -m analysis.plots --report` | `analysis/figures/report/` | 1 min |
 | Report PDF (needs Chrome or Edge) | `.venv\Scripts\python.exe -m report.build_report` | `report/report.pdf` | 10 s |
 
+**Expect small differences in the scores.** The policies and episode seeds are fixed, so repeated runs on one computer give identical
+results. On another computer, tiny floating-point differences grow during an episode and can decide whether the robot falls. For example,
+our SAC scored 5058 on the computer used for the report and 5291 on a second one, and the fall rates changed as well. The ranking of the
+methods stayed the same.
+
 Evaluate or record a single policy:
 
 ```powershell

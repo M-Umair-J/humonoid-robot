@@ -1,4 +1,4 @@
-# Report: Introduction and environment (Member B)
+# Report: Introduction and environment
 
 ---
 

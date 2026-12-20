@@ -1,4 +1,4 @@
-# Training Guide (Member A)
+# Training Guide
 
 How the training code is organized, how to run every experiment, and the exact settings used.
 The day-by-day record of what happened is in [`PROGRESS.md`](PROGRESS.md).
@@ -10,7 +10,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu128
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
-CPU-only machines (Member B): skip the first `pip install torch ...` line; `requirements.txt`
+CPU-only machines: skip the first `pip install torch ...` line; `requirements.txt`
 installs the normal PyTorch from PyPI, which is enough for evaluation and plotting.
 
 Check that everything works:
@@ -104,7 +104,7 @@ observation and reward normalization (VecNormalize), 2M steps.
 ### SB3-SAC (`configs/sb3sac_default.yaml`)
 Same values as our SAC.
 
-## 5. Outputs (interface contract with Member B)
+## 5. Outputs
 
 `results/<run_name>/`, run name `<algo>_<variant>_seed<k>`:
 

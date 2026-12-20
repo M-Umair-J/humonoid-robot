@@ -1,4 +1,4 @@
-# Report: Results (Member B)
+# Report: Results
 
 *Every number comes from `analysis/data/*.csv` or `results/*/eval_log.csv`. Figures:
 `python -m analysis.plots --report`.*

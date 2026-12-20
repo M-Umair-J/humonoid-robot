@@ -1,4 +1,4 @@
-# Report: Discussion, Challenges part (Member A)
+# Report: Discussion, Challenges part
 
 *Details and numbers: `docs/PROGRESS.md`.*
 

@@ -1,4 +1,4 @@
-# Report: Insights, improvements and conclusion (Member B)
+# Report: Insights, improvements and conclusion
 
 ---
 

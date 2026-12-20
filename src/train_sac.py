@@ -12,7 +12,7 @@ Outputs in ``results/<run_name>/`` (run name = ``<algo>_<variant>_seed<k>``):
 - ``config.yaml``            the exact config used
 - ``train_log.csv``          one row per training episode (columns in README contract)
 - ``eval_log.csv``           deterministic evaluation every ``eval_freq`` steps
-- ``checkpoints/step_N.pt``  every ``checkpoint_freq`` steps (for Member B: evaluation/videos)
+- ``checkpoints/step_N.pt``  every ``checkpoint_freq`` steps (for evaluation and videos)
 - ``checkpoints/last.pt``    latest checkpoint including optimizer states (for ``--resume``)
 - ``checkpoints/best.pt``    checkpoint with the highest evaluation return so far
 - ``tb/``                    TensorBoard logs (``tensorboard --logdir results``)

@@ -1,7 +1,7 @@
 """Shared pieces for the Stable-Baselines3 comparison runs (PPO and reference SAC).
 
 ``ContractCallback`` makes SB3 runs write exactly the same files as our own SAC
-(``train_log.csv``, ``eval_log.csv``, ``checkpoints/step_N.zip``), so Member B's plotting and
+(``train_log.csv``, ``eval_log.csv``, ``checkpoints/step_N.zip``), so the plotting and
 evaluation code can treat every algorithm the same way.
 
 Loss columns are mapped from SB3's logger where an equivalent exists:

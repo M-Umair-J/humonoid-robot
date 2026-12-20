@@ -3,8 +3,8 @@
     .venv\\Scripts\\python.exe -m scripts.export_policies
 
 Full SAC checkpoints (~3.3 MB) contain the critics and target critics, which are only needed
-to continue training. For evaluation, robustness tests and videos, Member B only needs the
-actor (+ observation normalizer), ~0.7 MB. This script writes those to
+to continue training. For evaluation, robustness tests and videos, only the
+actor (+ observation normalizer) is needed, ~0.7 MB. This script writes those to
 ``results/<run>/policies/`` (committed to git); ``checkpoints/`` stays local.
 
 Which steps are exported

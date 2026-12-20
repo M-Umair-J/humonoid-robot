@@ -1,7 +1,8 @@
-# Progress Log (Member A: Training)
+# Development Log
+
+Training part: Umair Javed Khawaja
 
 A dated record of what was done, why, and what came out of it. Newest entries at the bottom.
-Use it as raw material for the report's Methodology and Discussion (Challenges) sections.
 
 ---
 
@@ -33,7 +34,7 @@ Written from scratch in PyTorch (`src/sac/`). Key decisions:
 | Fused Adam on CUDA | Fewer kernel launches per optimizer step |
 
 **Training script** `src/train_sac.py`: logs `train_log.csv` (one row per episode) and
-`eval_log.csv` (5 deterministic episodes every 10k steps) in the format agreed with Member B,
+`eval_log.csv` (5 deterministic episodes every 10k steps) in the format described in the README,
 saves `step_N.pt` every 50k steps, `best.pt`, and `last.pt` (with optimizer states, for
 `--resume`), and writes TensorBoard logs.
 
@@ -54,7 +55,7 @@ from −1582 (random) to **−96.6** by 8k steps (around −150 counts as solved
 smoothly from 1.0 to 0.01 as the policy becomes confident. **The algorithm learns correctly.**
 
 **Problem: training was far too slow.** Only **40 steps/s**, so one 1M-step Humanoid run would
-take ~7 hours, and 3 seeds + 8 sweeps would not fit before the deadline.
+take ~7 hours, and 3 seeds + 8 sweeps would not fit in the available time.
 
 `scripts/benchmark_speed.py` showed where the time went (milliseconds per call):
 
@@ -257,13 +258,9 @@ removes most of the seed-to-seed noise.
   (`.gitignore`). Checked that exported policies load and run on the CPU.
 - **`scripts/summarize_results.py`:** results table for all runs; `--sweeps` gives the 3-seed
   sensitivity table.
-- **Handoff for Member B:** `docs/HANDOFF_MEMBER_B.md`.
-- **Report drafts (Member A's sections):** `docs/report/methodology.md`,
-  `docs/report/challenges.md`, and slide content with speaker notes,
-  `docs/report/slides_4-7_member_a.md`.
-- SB3-SAC reference run in progress at the time of writing.
+- **Report sections:** `docs/report/methodology.md` and `docs/report/challenges.md`.
 
-## 2026-12-13: SB3-SAC reference finished — Member A's part complete
+## 2026-12-13: SB3-SAC reference finished
 
 `sb3sac_default_seed0`, SB3 2.9.2 SAC, same hyperparameters as `sac_default`, 1M steps, 3.2 h
 (~86 steps/s on average), no errors (stderr only has the Humanoid-v4 deprecation warning).
@@ -280,20 +277,18 @@ removes most of the seed-to-seed noise.
 - Exported to `results/sb3sac_default_seed0/policies/` (250k, 500k, 1M, best; 7.5 MB each because
   SB3's zip files hold the whole model). The 1M policy reloaded on CPU: return 5585, 1000 steps,
   8.8 m forward.
-- All Member A training is done. Next: Member B takes over evaluation, robustness, plots and the
-  report ([`HANDOFF_MEMBER_B.md`](HANDOFF_MEMBER_B.md)).
 - **Viewer:** `scripts/watch_policy.py` shows any exported policy in the MuJoCo 3D viewer or
   records an MP4 (`--video`). Checked: `sac_fwd2x_seed0/policies/best.pt` → 6283, 1000 steps,
   16.9 m forward in the recording.
 
 ---
 
-# Member B: Evaluation, analysis and reporting
+# Evaluation, analysis and reporting: Adeel Tahir
 
 ## 2026-12-14: Evaluation code, final results, robustness, report and slides
 
 **Code.** `src/wrappers.py`, `src/baselines.py`, `src/evaluate.py`, `src/robustness.py`, `analysis/plots.py`,
-`report/build_report.py`, `report/build_slides.py`, and 15 new tests (19 in total).
+`report/build_report.py`, and 15 new tests (19 in total).
 
 **Protocol.** Last policy of every run (not `best`), 20 deterministic episodes per policy, seeds from 50,000, which neither
 training nor the evaluations during training used. Results: `analysis/data/final_eval_table.md`. They differ slightly from
@@ -328,6 +323,5 @@ Figure 1 of arXiv:1812.05905 (read off the plot, marked ≈).
 - Formal article layout (`report/report.css`): title block, abstract, one serif family, captioned and numbered tables,
   numbered equations, SAC pseudocode as Algorithm 1, running header.
 - Text in `docs/report/` shortened and made more formal; no result changed. The final-performance bar chart and the robustness limits
-  table moved to the appendix. Contributions moved after the conclusion, with names instead of "Member A/B".
+  table moved to the appendix. Contributions moved after the conclusion, with names.
 - `analysis.plots --report` draws the figures as SVG at the printed width, so labels are readable. The slide PNGs are unchanged.
-- Final slides: `report/presentation.pptx`. It replaces the generated deck, its build script and the slide drafts.

@@ -7,7 +7,7 @@ Contents
 - ``set_seed``     : seed Python, NumPy and PyTorch so runs are reproducible.
 - ``get_device``   : pick ``cuda`` when available (``device: auto``).
 - ``make_env``     : create and seed a Gymnasium environment.
-- ``CSVLogger``    : append-only CSV writer that follows the team's interface contract
+- ``CSVLogger``    : append-only CSV writer with the column format documented in README.md
                      and can safely resume a crashed run.
 """
 
@@ -27,7 +27,7 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = PROJECT_ROOT / "results"
 
-# Column order agreed with Member B in README.md ("Interface contract").
+# Column order documented in README.md ("Log and checkpoint formats").
 TRAIN_LOG_COLUMNS = [
     "global_step", "episode", "return", "length", "x_velocity_mean", "x_distance",
     "critic_loss", "actor_loss", "alpha", "entropy", "q_mean", "wall_time",

@@ -1,13 +1,11 @@
-# Humanoid-v4 RL Project: Team Task Division
+# Learning to Walk: Soft Actor-Critic on Humanoid-v4
 
-**Course:** CS-368 Reinforcement Learning, SEECS NUST
-**Environment:** Gymnasium MuJoCo `Humanoid-v4`
-**Main algorithm:** Soft Actor-Critic (SAC), our own PyTorch implementation
-**Deadline:** Sat, Dec 20, 2026, 11:59 pm
+Semester project for CS-368 Reinforcement Learning, SEECS, NUST
 
-The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_project_plan.md). This README covers **who does what and when**.
+**Group members:** Adeel Tahir (456257), Umair Javed Khawaja (464166)
 
-> **Group members:** Adeel Tahir (456257), Umair Javed Khawaja (464166)
+A simulated 17-joint humanoid (Gymnasium MuJoCo `Humanoid-v4`) learns to balance and walk with our own PyTorch
+implementation of Soft Actor-Critic (SAC). It is compared with PPO and SAC from Stable-Baselines3 and with random actions.
 
 ## Results
 
@@ -21,7 +19,7 @@ The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_projec
 
 ![Learning curves](analysis/figures/learning_curves.png)
 
-Report: [`report/report.pdf`](report/report.pdf) · Slides: [`report/presentation.pptx`](report/presentation.pptx) · Videos: [`videos/`](videos)
+Report: [`report/report.pdf`](report/report.pdf) · Slides: [`report/Humanoid_Robot_RL_Muhammad_Umair_Adeel_Tahir.pptx`](report/Humanoid_Robot_RL_Muhammad_Umair_Adeel_Tahir.pptx) · Videos: [`videos/`](videos)
 
 ## Setup
 
@@ -72,94 +70,10 @@ Evaluate or record a single policy:
 | `src/baselines.py`, `src/evaluate.py`, `src/robustness.py` | baselines, final evaluation and videos, robustness study |
 | `analysis/plots.py` | every figure in the report and slides, from the CSV files |
 | `docs/report/` | report text in Markdown, one file per section |
-| `report/` | `report.pdf` with its build script, and the slides (`presentation.pptx`) |
-| `docs/PROGRESS.md` | dated log of what was done and why |
+| `report/` | `report.pdf` with its build script, and the slides |
+| `docs/PROGRESS.md` | development log: what was done and why |
 
----
-
-## Team roles
-
-| | **Member A: Training Lead** | **Member B: Analysis & Reporting Lead** |
-|---|---|---|
-| **Hardware** | Has a GPU, so runs all heavy training | CPU only, so does evaluation, analysis and writing (all CPU-friendly) |
-| **Owns** | Algorithm code and every training run | Environment tooling, evaluation, analysis, report and presentation |
-| **Core output** | Trained models, training logs, checkpoints, videos | Plots, tables, robustness study, report PDF, slides |
-| **Rubric items led** | Algorithm Implementation (30%), Convergence data | Environment Selection, Reward Maximization (20%), Sensitivity and Robustness analysis, report quality |
-
-> **The principle behind the split:** Member A **produces the data** and Member B **turns it into results**. Both roles carry a full share of coding, writing and presenting. Neither member is "only training" or "only writing".
-
----
-
-## Member A: Training Lead (GPU)
-
-### Code
-- [x] `src/sac/networks.py`: actor (Gaussian + tanh squashing, scaled to ±0.4) and twin critic
-- [x] `src/sac/replay_buffer.py`: replay buffer stored on the GPU (memory-efficient: each observation stored once)
-- [x] `src/sac/agent.py`: SAC update (critic, actor, auto-α), Polyak target updates, CUDA graphs, `load_policy()`
-- [x] `src/train_sac.py`: training loop that handles terminated vs truncated correctly, logs to CSV in the agreed format, and checkpoints every 50k steps with resume support
-- [x] `src/train_sb3.py` (one script for both PPO and SB3-SAC, via config) + `src/sb3_common.py`: comparison and reference runs
-- [x] `configs/`: YAML configs for every run (default plus sweeps)
-- [x] Docstrings and comments for all of the above, plus unit tests (`tests/`)
-
-### Experiments (all on the GPU machine)
-- [x] Sanity-check our SAC on `Pendulum-v1` or `Hopper-v4` **before** starting Humanoid
-- [x] **Main runs:** our SAC, 3 seeds × 1M steps
-- [x] Reference SB3-SAC, 1 seed × 1M steps (final eval 5043, within our SAC seed range)
-- [x] PPO baseline (SB3 + VecNormalize), 1–2M steps
-- [x] **Sensitivity sweeps** (300k steps each): learning rate {1e-4, 3e-4, 1e-3}, α {auto, 0.05, 0.2}, batch size {128, 256, 512}, **3 seeds each**
-- [x] Ablation: with vs without observation normalization (300k, 3 seeds)
-- [x] Extra: reward-shaping run (forward reward ×2, 1M steps)
-- [x] Policies saved every 100k steps for the progression videos (`results/<run>/policies/`)
-- [x] Logs and policies committed to the repo (`results/`)
-
-### Writing and presenting
-- [ ] Report: **Methodology** section (SAC theory, pseudocode, architecture, training pipeline, hyperparameter table)
-- [ ] Report: **Challenges** part of the Discussion (training issues, debugging, compute trade-offs)
-- [ ] Slides 4–7: why SAC, architecture and pseudocode, implementation, training process
-- [ ] Presents those slides (~5 min)
-
----
-
-## Member B: Analysis & Reporting Lead (CPU)
-
-### Code
-- [x] `src/wrappers.py`: observation normalization wrapper, perturbation wrappers (observation noise, action noise, pushes)
-- [x] `src/baselines.py`: random policy and zero-action policy evaluation (100 episodes each, CPU)
-- [x] `src/evaluate.py`: deterministic evaluation of any checkpoint (return, episode length, forward velocity, distance) and video and GIF recording
-- [x] `src/robustness.py`: change body mass, friction, gravity and initial-state noise; apply pushes; sweep perturbation strength
-- [x] `analysis/plots.py`: **every figure** in the report and slides (learning curves with mean ± std over seeds, loss and α curves, SAC vs PPO, baseline bar chart, sensitivity subplots, robustness curves)
-- [x] `requirements.txt` with pinned versions, plus the **project README** (setup and reproduction commands)
-
-### Experiments (all CPU-friendly: inference and plotting, no training)
-- [x] Measure the random and zero-action baselines (day 1)
-- [x] Run robustness tests on the best SAC checkpoint (and PPO, if time allows)
-- [x] Final evaluation: 20 deterministic episodes per method → **results table**
-- [x] Record videos of the random agent and of each training checkpoint
-- [x] Literature comparison: collect benchmark numbers (SAC paper, TD3 paper, PPO paper, rl-baselines3-zoo, CleanRL) with citations
-
-### Writing and presenting
-- [x] Report: **Introduction** (background, problem statement, why Humanoid is complex, why SAC and not DQN)
-- [x] Report: **Results** section (all plots, tables and their analysis)
-- [x] Report: **Insights and Improvements** part of the Discussion, plus the **Conclusion**
-- [x] Report: final formatting, references, ≤ 8-page check, PDF export
-- [x] Slides 1–3 and 8–12: environment, why it is hard, results, findings, future work, plus the slide design template
-- [ ] Presents those slides (~5 min)
-
----
-
-## Shared tasks (both members, equally)
-- [ ] Agree on the **interface contract** below on day 1, so both members can work in parallel
-- [ ] Review each other's code (A reviews B's evaluation and plotting code; B reviews A's SAC code)
-- [ ] Proofread each other's report sections
-- [ ] Write the **member contributions** note in the report together
-- [ ] Rehearse the 10-minute presentation together (Dec 19)
-- [ ] Final zip of the code, report PDF and slides; submit before Dec 20, 11:59 pm
-
----
-
-## Interface contract (agree on day 1)
-
-This lets Member B build all evaluation and plotting code **before** training finishes, using dummy data.
+## Log and checkpoint formats
 
 **Training log, `results/<run_name>/train_log.csv`**, one row per episode:
 ```
@@ -179,42 +93,4 @@ global_step, eval_return_mean, eval_return_std, eval_length_mean, eval_x_velocit
 
 **Run naming:** `<algo>_<variant>_seed<k>`, e.g. `sac_default_seed0`, `sac_lr1e-3_seed0`, `ppo_default_seed0`.
 
-**Loading a policy for evaluation:** Member A provides `load_policy(path) -> callable(obs) -> action` in `src/sac/agent.py` by **Dec 13**.
-
----
-
-## Timeline
-
-| Date | Member A (Training) | Member B (Analysis & Reporting) |
-|------|---------------------|-------------------|
-| **Thu Dec 11** | Set up the environment on the GPU machine; write networks and buffer; **start the SB3-SAC reference run** | Set up the environment; agree on the interface contract; random and zero baselines; start the wrappers |
-| **Fri Dec 12** | Finish the SAC agent and training loop; validate on Pendulum or Hopper; start the PPO run | `evaluate.py` and video recording; start `plots.py` using dummy CSVs |
-| **Sat Dec 13** | **Start 3 SAC seeds on Humanoid**; deliver `load_policy()` | `robustness.py`; write the Introduction |
-| Sun Dec 14 | Monitor runs; queue the sensitivity sweeps | Test the evaluation and robustness code on early checkpoints; literature numbers |
-| Mon Dec 15 | Sweeps running; write the Methodology section | Plotting for convergence and sensitivity; draft the Results structure |
-| Tue Dec 16 | Finish the sweeps and ablation; hand over all logs and checkpoints | Robustness tests on the best checkpoint; progression videos |
-| **Wed Dec 17** | Write the Challenges part; review B's plotting code | Generate all final figures and the results table; write the Results section |
-| Thu Dec 18 | Slides 4–7; proofread B's sections | Conclusion, Insights; slides 1–3 and 8–12 |
-| Fri Dec 19 | **Rehearse together**; clean code, check the README commands | **Rehearse together**; format the report to ≤ 8 pages, export the PDF |
-| **Sat Dec 20** | Buffer → **submit together** | Buffer → **submit together** |
-
----
-
-## Why this split is fair
-
-| Area | Member A | Member B |
-|------|----------|----------|
-| Code written | Core RL algorithm (SAC) + training scripts + configs | Wrappers + baselines + evaluation + robustness + all plotting + requirements and README |
-| Experiments | All training runs (long, but mostly unattended GPU time) | Baselines, robustness study, final evaluation, videos |
-| Report sections | Methodology, Challenges (~3 pages) | Introduction, Results, Insights, Conclusion, formatting (~4–5 pages, but A supplies the data) |
-| Presentation | ~5 min (algorithm and implementation) | ~5 min (environment and results) |
-| Estimated hours | **~35–40 h** | **~35–40 h** |
-
-- Member A's training runs are long but mostly unattended. To balance that, A also writes the **hardest code**, the SAC algorithm itself, which is the 30% implementation criterion.
-- Member B has no GPU, so B takes **more of the writing and analysis**. Those parts decide the Reward Maximization (20%), Sensitivity and Convergence marks.
-- Both members write code, write report sections, review each other's work and present half the slides, so each member can explain the whole project if asked in the viva.
-
-### Draft contribution note (for the report)
-> **Member A** implemented the SAC algorithm (networks, replay buffer, update rules, training loop), ran all training experiments on GPU (main runs, PPO and SB3 baselines, hyperparameter sweeps, ablation), and wrote the Methodology and Challenges sections.
-> **Member B** implemented the environment wrappers, baseline policies, evaluation, robustness-testing and plotting pipeline, conducted the robustness and baseline studies and the literature comparison, and wrote the Introduction, Results, Discussion insights and Conclusion.
-> Both members reviewed each other's code, co-wrote the README, and prepared and delivered the presentation equally.
+**Loading a policy:** `src.policies.load_any_policy(path)` returns a function `policy(obs) -> action` for every saved policy.

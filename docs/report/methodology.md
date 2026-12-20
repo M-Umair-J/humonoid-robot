@@ -1,4 +1,4 @@
-# Report: Methodology (Member A)
+# Report: Methodology
 
 *Numbers come from `docs/PROGRESS.md`. Figures: `python -m analysis.plots --report`.*
 

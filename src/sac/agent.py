@@ -196,7 +196,7 @@ class SACAgent:
 
     # ------------------------------------------------------------------ checkpoints
     def checkpoint(self, step: int, include_optimizers: bool = False, extra: dict | None = None) -> dict:
-        """Checkpoint dict. Keys follow the interface contract in README.md."""
+        """Checkpoint dict. Keys are documented in README.md."""
         ckpt = {
             "actor": self.actor.state_dict(),
             "critic": self.critic.state_dict(),
@@ -245,7 +245,7 @@ def load_policy(path: str | Path, device: str = "cpu",
                 deterministic: bool = True) -> Callable[[np.ndarray], np.ndarray]:
     """Load a saved SAC checkpoint and return ``policy(obs) -> action``.
 
-    This is the function Member B uses for evaluation, robustness tests and videos. It only
+    This is the function used for evaluation, robustness tests and videos. It only
     rebuilds the actor (and the observation normalizer if the run used one), so it works on a
     CPU-only machine::
 

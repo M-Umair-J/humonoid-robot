@@ -7,13 +7,13 @@ __pycache__/
 # Committed: config.yaml, train_log.csv, eval_log.csv, stdout.log, sb3_logs/progress.csv and
 # results/<run>/policies/ (small policy-only files made by scripts/export_policies.py).
 # Not committed: full checkpoints (critics + optimizer states, ~400 MB in total) and TensorBoard
-# event files; they stay on Member A's machine.
+# event files; they stay on the training machine.
 results/**/checkpoints/
 results/**/tb/
 results/**/sb3_logs/*.tfevents*
 results/**/stderr.log
 
-# Generated on the way to report.pdf
+# Generated on the way to report.pdf / slides.pptx
 report/report.html
 report/posters/
 

@@ -330,3 +330,4 @@ Figure 1 of arXiv:1812.05905 (read off the plot, marked ≈).
 - Text in `docs/report/` shortened and made more formal; no result changed. The final-performance bar chart and the robustness limits
   table moved to the appendix. Contributions moved after the conclusion, with names instead of "Member A/B".
 - `analysis.plots --report` draws the figures as SVG at the printed width, so labels are readable. The slide PNGs are unchanged.
+- Final slides: `report/presentation.pptx`. It replaces the generated deck, its build script and the slide drafts.

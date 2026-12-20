@@ -7,8 +7,7 @@
 
 The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_project_plan.md). This README covers **who does what and when**.
 
-> **Status (Dec 14): both members' code, experiments, report and slides exist.** Still open: names and
-> IDs (`AUTHORS` in `report/build_report.py`, slide 1 in `report/build_slides.py`), mutual review, rehearsal, submission.
+> **Group members:** Adeel Tahir (456257), Umair Javed Khawaja (464166)
 
 ## Results
 
@@ -22,7 +21,7 @@ The full technical plan is in [`humanoid_rl_project_plan.md`](humanoid_rl_projec
 
 ![Learning curves](analysis/figures/learning_curves.png)
 
-Report: [`report/report.pdf`](report/report.pdf) · Slides: [`report/slides.pptx`](report/slides.pptx) · Videos: [`videos/`](videos)
+Report: [`report/report.pdf`](report/report.pdf) · Slides: [`report/presentation.pptx`](report/presentation.pptx) · Videos: [`videos/`](videos)
 
 ## Setup
 
@@ -51,7 +50,6 @@ Times are for an 8-core laptop CPU.
 | All figures | `.venv\Scripts\python.exe -m analysis.plots` | `analysis/figures/` | 1 min |
 | Report figures (vector, print size) | `.venv\Scripts\python.exe -m analysis.plots --report` | `analysis/figures/report/` | 1 min |
 | Report PDF (needs Chrome or Edge) | `.venv\Scripts\python.exe -m report.build_report` | `report/report.pdf` | 10 s |
-| Slides | `.venv\Scripts\python.exe -m report.build_slides` | `report/slides.pptx` | 10 s |
 
 Evaluate or record a single policy:
 
@@ -69,7 +67,7 @@ Evaluate or record a single policy:
 | `src/baselines.py`, `src/evaluate.py`, `src/robustness.py` | baselines, final evaluation and videos, robustness study |
 | `analysis/plots.py` | every figure in the report and slides, from the CSV files |
 | `docs/report/` | report text in Markdown, one file per section |
-| `report/` | builds `report.pdf` and `slides.pptx` |
+| `report/` | `report.pdf` with its build script, and the slides (`presentation.pptx`) |
 | `docs/PROGRESS.md` | dated log of what was done and why |
 
 ---

@@ -13,7 +13,7 @@ results/**/tb/
 results/**/sb3_logs/*.tfevents*
 results/**/stderr.log
 
-# Generated on the way to report.pdf / slides.pptx
+# Generated on the way to report.pdf
 report/report.html
 report/posters/
 
